@@ -227,19 +227,14 @@
 
         .product-img-wrap {
             width: 100%;
-            height: 230px;
+            height: 210px;
             background: #1a1e1c;
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-        }
-
-        .product-img-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+            font-size: 72px;
         }
 
         .product-tag {
@@ -281,6 +276,7 @@
             align-items: center;
             justify-content: space-between;
             margin-top: auto;
+            gap: 8px;
         }
 
         .price {
@@ -364,7 +360,7 @@
         .bank-card-overlay {
             position: absolute;
             inset: 0;
-            background: rgba(15, 22, 18, 0.45);
+            background: rgba(15, 22, 18, 0.35);
             z-index: 1;
         }
 
@@ -428,6 +424,20 @@
             height: 100%;
             background: var(--accent-green);
             transition: width 0.5s linear;
+        }
+
+        /* Cart Row */
+        .cart-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            gap: 10px;
+        }
+
+        .cart-row:last-child {
+            border-bottom: none;
         }
 
         /* Modals */
@@ -500,8 +510,16 @@
             background: var(--bg-dark);
             padding: 8px 12px;
             border-radius: 8px;
-            margin-bottom: 16px;
             border: 1px dashed var(--border-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            border: 1px dashed var(--border-color);
+            border-radius: 14px;
         }
     </style>
 </head>
@@ -509,23 +527,17 @@
 
 <header>
     <div class="brand" onclick="switchTab('catalog')">
-        <!-- SVG Логотип Серой Лягушки Пепе -->
-        <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7EQqe-3-RPj4ADrSrY464fEOxHRvZacOr_xbe_YD5ww&s=10">
+        <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="64" height="64" rx="14" fill="#2b322e" stroke="#38b062" stroke-width="2.5"/>
-            <!-- Голова серого Пепе -->
             <path d="M14 38C14 27 21 20 32 20C43 20 50 27 50 38C50 47 42 52 32 52C22 52 14 47 14 38Z" fill="#7d8782"/>
-            <!-- Надбровные дуги -->
             <circle cx="24" cy="23" r="7" fill="#7d8782"/>
             <circle cx="40" cy="23" r="7" fill="#7d8782"/>
-            <!-- Глаза -->
             <ellipse cx="24" cy="24" rx="5.5" ry="4" fill="#e8edea"/>
             <ellipse cx="40" cy="24" rx="5.5" ry="4" fill="#e8edea"/>
             <circle cx="25" cy="24" r="2.2" fill="#161917"/>
             <circle cx="39" cy="24" r="2.2" fill="#161917"/>
-            <!-- Веки -->
             <path d="M18.5 22.5C21 21 27 21 29.5 22.5" stroke="#59615d" stroke-width="2" stroke-linecap="round"/>
             <path d="M34.5 22.5C37 21 43 21 45.5 22.5" stroke="#59615d" stroke-width="2" stroke-linecap="round"/>
-            <!-- Фирменные губы -->
             <path d="M21 40C25 38 39 38 43 40C44 41.5 42 44 32 44C22 44 20 41.5 21 40Z" fill="#9e6b6b"/>
             <path d="M21 40.5C26 41.5 38 41.5 43 40.5" stroke="#5c3a3a" stroke-width="1.5"/>
         </svg>
@@ -604,9 +616,9 @@
                 <div class="form-group">
                     <label>Способ оплаты</label>
                     <select id="payment-method" onchange="renderCart()">
-                        <option value="main">Основной баланс сайта (<span id="opt-main-bal">0</span> ₽)</option>
-                        <option value="pepebank">Карта PepeБанк (Скидка 7%!) — доступно при наличии карты</option>
-                        <option value="external">Привязанная выдуманная карта (без PepeБанка)</option>
+                        <option value="main">Основной баланс сайта</option>
+                        <option value="pepebank">Карта PepeБанк (Скидка 7%!)</option>
+                        <option value="external">Привязанная выдуманная карта (без скидки)</option>
                     </select>
                 </div>
 
@@ -635,7 +647,7 @@
         </div>
     </section>
 
-    <!-- 3. ЗАКАЗЫ (РЕАЛЬНОЕ ВРЕМЯ 2-5 МИНУТ) -->
+    <!-- 3. ЗАКАЗЫ -->
     <section id="tab-orders" class="section">
         <div class="section-header">
             <div>
@@ -646,7 +658,7 @@
         <div id="orders-list"></div>
     </section>
 
-    <!-- 4. МОИ ТОВАРЫ (ИНВЕНТАРЬ) -->
+    <!-- 4. МОИ ТОВАРЫ -->
     <section id="tab-inventory" class="section">
         <div class="section-header">
             <div>
@@ -674,21 +686,19 @@
             <h2>PepeБанк — Твой крипто-лягушачий банк</h2>
         </div>
 
-        <!-- Если не авторизован -->
         <div id="bank-need-auth" class="panel" style="display: none; text-align: center; padding: 40px;">
             <h3>Для доступа к PepeБанку нужен аккаунт</h3>
             <p style="color: var(--text-muted); margin-bottom: 16px;">Создайте аккаунт или войдите, чтобы оформить карту PepeБанка и открыть вклады.</p>
             <button class="btn" onclick="openAuthModal()">Создать аккаунт / Войти</button>
         </div>
 
-        <!-- Если карты ещё нет -->
         <div id="bank-offer-view" class="panel" style="display: none;">
             <div class="grid-2" style="align-items: center;">
                 <div>
                     <h3>Оформите виртуальную карту PepeБанк</h3>
                     <ul style="color: var(--text-muted); margin: 12px 0 20px 20px; line-height: 1.7;">
                         <li>Постоянная <strong>скидка 7%</strong> на все покупки в PepeMarket</li>
-                        <li>Кастомный дизайн карты (выбор из фото или загрузка своей картинки)</li>
+                        <li>Кастомный дизайн карты (выбор из градиентов или загрузка своей картинки)</li>
                         <li>Защита входа в банк личным паролем</li>
                         <li>Вклады на 10 минут с прогрессивным ростом процентов в реальном времени</li>
                     </ul>
@@ -716,7 +726,6 @@
             </div>
         </div>
 
-        <!-- Экран ввода пароля от PepeБанка -->
         <div id="bank-locked-view" class="panel" style="display: none; max-width: 420px; margin: 0 auto; text-align: center;">
             <h3>🔒 PepeБанк заблокирован</h3>
             <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 14px;">Введите пароль от вашей карты PepeБанк для управления счётом и вкладами.</p>
@@ -726,10 +735,8 @@
             <button class="btn" style="width: 100%;" onclick="unlockBank()">Разблокировать</button>
         </div>
 
-        <!-- Полноценный кабинет PepeБанка -->
         <div id="bank-dashboard-view" style="display: none;">
             <div class="grid-2">
-                <!-- Карта и управление дизайном -->
                 <div class="panel">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <h3 style="margin: 0;">Ваша карта PepeБанк</h3>
@@ -757,7 +764,7 @@
                     </div>
 
                     <div style="margin-top: 18px;">
-                        <label style="font-size: 13px; color: var(--text-muted);">Дизайн карты (выберите из фото или загрузите своё):</label>
+                        <label style="font-size: 13px; color: var(--text-muted);">Дизайн карты (выберите стиль или загрузите своё фото):</label>
                         <div class="design-presets" id="card-design-presets"></div>
                         <div style="margin-top: 10px;">
                             <input type="file" accept="image/*" onchange="uploadCustomCardDesign(event)" style="font-size: 12px; padding: 6px;">
@@ -765,7 +772,6 @@
                     </div>
                 </div>
 
-                <!-- Вклады на 10 минут и привязанная выдуманная карта -->
                 <div>
                     <div class="panel">
                         <h3>📈 Вклад «PepeРост 10 минут»</h3>
@@ -858,21 +864,22 @@
         </div>
         <div class="form-group">
             <label>Сумма пополнения (₽)</label>
-            <input type="number" id="topup-amount" value="5000" min="10">
+            <input type="number" id="topup-amount" value="2500" min="100" step="100">
+        </div>
+        <div style="display: flex; gap: 8px; margin-bottom: 14px;">
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('topup-amount').value=1000">+1 000 ₽</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('topup-amount').value=5000">+5 000 ₽</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('topup-amount').value=15000">+15 000 ₽</button>
         </div>
         <div class="form-group">
-            <label>Источник списания</label>
-            <select id="topup-source">
-                <option value="ext">Выдуманная банковская карта</option>
-                <option value="main">Основной кошелёк сайта (для перевода в PepeБанк)</option>
-            </select>
+            <label>Источник пополнения</label>
+            <select id="topup-source"></select>
         </div>
-        <div id="topup-ext-preview" style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;"></div>
-        <button class="btn" style="width: 100%;" onclick="confirmTopUp()">Пополнить счёт</button>
+        <button class="btn" style="width: 100%;" onclick="confirmTopUp()">Пополнить</button>
     </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: ПРОДАЖА НА РЕСЕЙЛ -->
+<!-- МОДАЛЬНОЕ ОКНО: ВЫСТАВИТЬ НА РЕСЕЙЛ -->
 <div class="modal-backdrop" id="resale-modal">
     <div class="modal">
         <div class="modal-header">
@@ -882,781 +889,703 @@
         <p id="resale-item-name" style="font-weight: 700; margin-bottom: 12px;"></p>
         <div class="form-group">
             <label>Ваша цена продажи (₽)</label>
-            <input type="number" id="resale-price-input" min="1">
+            <input type="number" id="resale-price-input" min="50">
         </div>
-        <button class="btn" style="width: 100%;" onclick="confirmListResale()">Выставить на продажу</button>
+        <button class="btn" style="width: 100%;" onclick="confirmListResale()">Опубликовать лот</button>
     </div>
 </div>
 
 <div id="toast-container"></div>
 
 <script>
-    // === БАЗА ТОВАРОВ (соответствует вашим 10 изображениям) ===
-    const INITIAL_PRODUCTS = [
-        {
-            id: 1,
-            name: "Очки «The Fire Rises» Neon Flame",
-            price: 4990,
-            tag: "Хит дропа",
-            desc: "Фиолетовая металлическая оправа с неоновыми языками пламени и гравировкой[TFR РЕФЕРЕНС].",
-            img: "IMG_0980.jpeg",
-            fallbackBg: "linear-gradient(135deg, #4b1d70, #a8329e)"
-        },
-        {
-            id: 2,
-            name: "Рубашка «ЩИБАБАБА» Meme Edition",
-            price: 7490,
-            tag: "Лимитка",
-            desc: "Белая оверсайз рубашка с нашивками, булавками, пиксель-артом и принтом на рукаве прямиком для фанатов YBA.",
-            img: "IMG_0977.jpeg",
-            fallbackBg: "linear-gradient(135deg, #d9d9d9, #ff66b2)"
-        },
-        {
-            id: 3,
-            name: "Домашние тапочки «Албания»",
-            price: 2190,
-            tag: "Уют",
-            desc: "Мягкие утеплённые тапочки ярко-красного цвета с чёрным гербовым орлом Албании.",
-            img: "IMG_0976.jpeg",
-            fallbackBg: "linear-gradient(135deg, #b81d1d, #2b2b2b)"
-        },
-        {
-            id: 4,
-            name: "Бомбер ZTM Turbo «Produit» Black",
-            price: 14900,
-            tag: "Streetwear",
-            desc: "Чёрный лётный бомбер с оранжевой подкладкой, нашивками ZTM, флагом и лентой на рукаве.",
-            img: "IMG_0975.jpeg",
-            fallbackBg: "linear-gradient(135deg, #1c1c1c, #d95b16)"
-        },
-        {
-            id: 5,
-            name: "Дизайнерское кресло «Балканский Стиль»",
-            price: 24500,
-            tag: "Интерьер",
-            desc: "Мягкое кресло в расцветке триколора с гербом и деревянными ножками с латунью.",
-            img: "IMG_0974.jpeg",
-            fallbackBg: "linear-gradient(135deg, #a61c1c, #1c4587)"
-        },
-        {
-            id: 6,
-            name: "VIP-билет на 1 ряд «Русский Медвежонок»",
-            price: 1590,
-            tag: "СвиноМаркет",
-            desc: "Оригинальный билет в первый ряд с лучшим обзором для участников и гостей.",
-            img: "IMG_0973.jpeg",
-            fallbackBg: "linear-gradient(135deg, #e6eef5, #b02a2a)"
-        },
-        {
-            id: 7,
-            name: "Списанный водный жилет (СвиноМаркет)",
-            price: 3290,
-            tag: "Акция",
-            desc: "Списано со склада! Отличная замена бронежилету, 100% надёжность и военное качество(наверно).",
-            img: "IMG_0972.jpeg",
-            fallbackBg: "linear-gradient(135deg, #e65c00, #1f3347)"
-        },
-        {
-            id: 8,
-            name: "Деревянный мангал ECO + Кочерга и розжиг",
-            price: 4490,
-            tag: "100% Дерево",
-            desc: "Полностью из дерева без железа! В подарок идут деревянная кочерга и фирменный розжиг.",
-            img: "IMG_0971.jpeg",
-            fallbackBg: "linear-gradient(135deg, #6e3b14, #d96b14)"
-        },
-        {
-            id: 9,
-            name: "Часы Rolex Custom «Rainbow Hair»",
-            price: 89900,
-            tag: "Люкс",
-            desc: "Стальной корпус, безель с синими сапфирами и эксклюзивный кастомный циферблат в VanyaTelemost Edition.",
-            img: "IMG_0970.jpeg",
-            fallbackBg: "linear-gradient(135deg, #7a8a99, #2b547e)"
-        },
-        {
-            id: 10,
-            name: "Худи Vetements «Total Fucking Darkness»",
-            price: 18500,
-            tag: "Архив",
-            desc: "Тяжёлое чёрное худи оверсайз с фиолетовой готической графикой и вышивкой на рукаве и сделано спецаильно для любителей Израиля.",
-            img: "IMG_0969.jpeg",
-            fallbackBg: "linear-gradient(135deg, #171717, #5c2d73)"
- {
-            id: 11,
-            name: "Rick Owens "Mummy Edition",
-            price: 25500,
-            tag: "Casual Stock",
-            desc: "Сет собран для настоящих любителей Casual Stock",
-            img: "IMG_0968.jpeg",
-            fallbackBg: "linear-gradient(135deg, #1c1c1c, #d95b16)"
-        },
-        
+    // --- КАТАЛОГ ТОВАРОВ ---
+    const CATALOG_ITEMS = [
+        { id: 'p1', title: 'Худи Oversize «Sad Pepe»', desc: 'Плотный хлопок 480 г/м², вышивка серой лягушки на груди.', price: 4900, tag: 'Хит дропа', emoji: '🧥' },
+        { id: 'p2', title: 'Кроссовки Swamp Dunk Low', desc: 'Лимитированная расцветка «Болотный мох» с замшевыми вставками.', price: 8500, tag: 'Лимитка', emoji: '👟' },
+        { id: 'p3', title: 'Механическая клавиатура PepeKeys 75%', desc: 'Свитчи Frog Tactile, PBT-кейкапы, кастомная подсветка.', price: 7200, tag: 'Гаджеты', emoji: '⌨️' },
+        { id: 'p4', title: 'Плюшевый Пепе 45 см', desc: 'Мягкий антистресс-лягушонок со съёмным худи.', price: 1800, tag: 'Мерч', emoji: '🐸' },
+        { id: 'p5', title: 'Кепка «Feels Good Man»', desc: 'Винтажный деним, металлическая застёжка с гравировкой.', price: 1650, tag: 'Аксессуары', emoji: '🧢' },
+        { id: 'p6', title: 'Термокружка «Кофе в болоте»', desc: 'Держит тепло 8 часов, матовое покрытие Soft-Touch.', price: 1290, tag: 'Дом', emoji: '☕' },
+        { id: 'p7', title: 'Набор стикеров Rare Pepe (50 шт.)', desc: 'Виниловые влагостойкие стикеры с голографическим слоем.', price: 590, tag: 'Стикеры', emoji: '🏷️' },
+        { id: 'p8', title: 'Рюкзак CryptoFrog Urban', desc: 'Отсек для ноутбука 16", влагозащитные молнии YKK.', price: 5400, tag: 'Новинка', emoji: '🎒' }
     ];
 
     const PROMOCODES = {
-        "NEPEPE": { type: "percent", value: 10, label: "Скидка 10%" },
-        "SVINO228": { type: "percent", value: 20, label: "Скидка 20%" },
-        "FHTS5": { type: "fixed", value: 500, label: "Скидка 500 ₽" }
+        'NEPEPE': { type: 'percent', value: 10, label: '-10%' },
+        'SVINO228': { type: 'percent', value: 20, label: '-20%' },
+        'FHT5': { type: 'fixed', value: 500, label: '-500 ₽' }
     };
 
     const CARD_DESIGNS = [
-        { name: "Классический Изумруд", css: "linear-gradient(135deg, #1f3b2c 0%, #121714 100%)" },
-        { name: "Неоновое Пламя", url: "item1.jpg" },
-        { name: "Щибабаба Стайл", url: "item2.jpg" },
-        { name: "ZTM Turbo Black", url: "item4.jpg" },
-        { name: "Деревянный Эко", url: "item8.jpg" },
-        { name: "Darkness Purple", url: "item10.jpg" }
+        'linear-gradient(135deg, #1f3b2c 0%, #121714 100%)',
+        'linear-gradient(135deg, #1a2a6c 0%, #b21f1f 50%, #fdbb2d 100%)',
+        'linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%)',
+        'linear-gradient(135deg, #2b1055 0%, #7597de 100%)',
+        'linear-gradient(135deg, #232526 0%, #414345 100%)'
     ];
 
-    // === СОСТОЯНИЕ ПРИЛОЖЕНИЯ ===
+    // --- СОСТОЯНИЕ ПРИЛОЖЕНИЯ ---
     let state = {
-        user: null, // { username, password }
-        mainBalance: 10000,
-        cart: [],
-        appliedPromo: null,
-        orders: [], // { id, items, total, address, statusText, progress, createdAt, durationMs, collected }
-        inventory: [], // { uid, productId, name, price, img, fallbackBg }
+        users: {},
+        currentUser: null,
+        cart: [], // { productId, qty }
+        activePromo: null,
         resaleMarket: [
-            { uid: "rs-init-1", seller: "PepeCollector", productId: 9, name: "Часы Rolex Custom «Rainbow Hair» (Б/У Идеал)", price: 79000, img: "item9.jpg", fallbackBg: INITIAL_PRODUCTS[8].fallbackBg }
-        ],
-        extCard: null, // { number, exp, cvc, holder }
-        bank: {
-            hasCard: false,
-            password: "",
-            unlocked: false,
-            balance: 0,
-            cardNumber: "",
-            cvc: "",
-            design: { type: "css", value: CARD_DESIGNS[0].css },
-            deposits: [] // { id, principal, startTime, durationMs, rate }
-        }
+            { uid: 'npc_1', seller: 'CryptoЖаба', title: 'Золотая статуэтка Rare Pepe #001', desc: 'Коллекционная фигурка из первого сезона.', price: 6400, emoji: '🏆' },
+            { uid: 'npc_2', seller: 'PepeDealer', title: 'Винтажный бомбер Frog Squad', desc: 'Состояние 10/10, редкий патч на рукаве.', price: 5200, emoji: '🧥' }
+        ]
     };
 
+    let bankUnlocked = false;
     let currentTopUpTarget = 'main';
-    let currentResaleUid = null;
+    let selectedInventoryIndexForResale = null;
 
-    // Загрузка из localStorage
+    // --- ИНИЦИАЛИЗАЦИЯ ---
     function loadState() {
-        const saved = localStorage.getItem("pepeMarketState_v1");
+        const saved = localStorage.getItem('pepemarket_state_v1');
         if (saved) {
             try {
-                const parsed = JSON.parse(saved);
-                state = { ...state, ...parsed };
-                // При перезагрузке страницы банк снова требует пароль для безопасности
-                if (state.bank && state.bank.hasCard) {
-                    state.bank.unlocked = false;
-                }
+                state = JSON.parse(saved);
             } catch (e) {
-                console.error("Ошибка загрузки сохранения", e);
+                console.error('Ошибка чтения сохранения', e);
             }
         }
     }
 
     function saveState() {
-        localStorage.setItem("pepeMarketState_v1", JSON.stringify(state));
-        updateHeader();
+        localStorage.setItem('pepemarket_state_v1', JSON.stringify(state));
+        updateBadges();
+    }
+
+    function getUser() {
+        if (!state.currentUser || !state.users[state.currentUser]) return null;
+        return state.users[state.currentUser];
+    }
+
+    function formatMoney(num) {
+        return Math.round(num).toLocaleString('ru-RU') + ' ₽';
     }
 
     function showToast(msg) {
-        const container = document.getElementById("toast-container");
-        const el = document.createElement("div");
-        el.className = "toast";
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast';
         el.textContent = msg;
         container.appendChild(el);
         setTimeout(() => el.remove(), 3500);
     }
 
-    // === НАВИГАЦИЯ ===
+    // --- НАВИГАЦИЯ ---
     function switchTab(tabName) {
-        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
 
-        document.getElementById(`tab-${tabName}`).classList.add("active");
-        const activeBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
-        if (activeBtn) activeBtn.classList.add("active");
+        document.getElementById('tab-' + tabName).classList.add('active');
+        const btn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+        if (btn) btn.classList.add('active');
 
-        if (tabName === "cart") renderCart();
-        if (tabName === "orders") renderOrders();
-        if (tabName === "inventory") renderInventory();
-        if (tabName === "resale") renderResale();
-        if (tabName === "bank") renderBank();
+        if (tabName === 'catalog') renderCatalog();
+        if (tabName === 'cart') renderCart();
+        if (tabName === 'orders') renderOrders();
+        if (tabName === 'inventory') renderInventory();
+        if (tabName === 'resale') renderResale();
+        if (tabName === 'bank') renderBank();
     }
 
-    function updateHeader() {
-        document.getElementById("header-main-bal").textContent = `${Math.floor(state.mainBalance).toLocaleString()} ₽`;
-        document.getElementById("cart-count").textContent = state.cart.reduce((sum, i) => sum + i.qty, 0);
-        document.getElementById("orders-count").textContent = state.orders.filter(o => !o.collected).length;
-        document.getElementById("inv-count").textContent = state.inventory.length;
-        document.getElementById("resale-count").textContent = state.resaleMarket.length;
+    function updateBadges() {
+        const user = getUser();
+        const cartTotalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById('cart-count').textContent = cartTotalQty;
+        document.getElementById('resale-count').textContent = state.resaleMarket.length;
 
-        const authArea = document.getElementById("auth-area");
-        if (state.user) {
-            authArea.innerHTML = `
-                <span style="font-size: 13px; color: var(--accent-light); font-weight: 700;">🐸 ${state.user.username}</span>
+        if (user) {
+            document.getElementById('header-main-bal').textContent = formatMoney(user.mainBalance);
+            document.getElementById('orders-count').textContent = user.orders.length;
+            document.getElementById('inv-count').textContent = user.inventory.length;
+            document.getElementById('auth-area').innerHTML = `
+                <span style="font-size:13px; color:var(--accent-light); font-weight:700;">🐸 ${user.username}</span>
                 <button class="btn btn-secondary btn-sm" onclick="logout()">Выйти</button>
             `;
         } else {
-            authArea.innerHTML = `<button class="btn btn-secondary btn-sm" onclick="openAuthModal()">Войти / Аккаунт</button>`;
+            document.getElementById('header-main-bal').textContent = '0 ₽';
+            document.getElementById('orders-count').textContent = '0';
+            document.getElementById('inv-count').textContent = '0';
+            document.getElementById('auth-area').innerHTML = `
+                <button class="btn btn-secondary btn-sm" onclick="openAuthModal()">Войти / Аккаунт</button>
+            `;
         }
     }
 
-    // === КАТАЛОГ ===
+    // --- АВТОРИЗАЦИЯ ---
+    function openAuthModal() {
+        document.getElementById('auth-modal').classList.add('open');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+
+    function loginOrRegister() {
+        const username = document.getElementById('auth-username').value.trim();
+        const password = document.getElementById('auth-password').value.trim();
+
+        if (!username || !password) {
+            showToast('Введите логин и пароль!');
+            return;
+        }
+
+        if (state.users[username]) {
+            if (state.users[username].password !== password) {
+                showToast('Неверный пароль от аккаунта!');
+                return;
+            }
+            state.currentUser = username;
+            showToast(`С возвращением, ${username}!`);
+        } else {
+            state.users[username] = {
+                username,
+                password,
+                mainBalance: 5000,
+                bankCard: null, // { number, cvc, password, balance, design }
+                extCard: null,  // { number, exp, cvc, holder }
+                orders: [],
+                inventory: [],
+                deposits: []
+            };
+            state.currentUser = username;
+            showToast(`Аккаунт ${username} создан! Начислен бонус 5 000 ₽.`);
+        }
+
+        bankUnlocked = false;
+        saveState();
+        closeModal('auth-modal');
+        renderAll();
+    }
+
+    function logout() {
+        state.currentUser = null;
+        bankUnlocked = false;
+        saveState();
+        renderAll();
+        showToast('Вы вышли из аккаунта.');
+    }
+
+    // --- 1. КАТАЛОГ ---
     function renderCatalog() {
-        const grid = document.getElementById("catalog-grid");
-        grid.innerHTML = INITIAL_PRODUCTS.map(p => `
+        const grid = document.getElementById('catalog-grid');
+        grid.innerHTML = CATALOG_ITEMS.map(item => `
             <div class="product-card">
-                <div class="product-img-wrap" style="background: ${p.fallbackBg}">
-                    <span class="product-tag">${p.tag}</span>
-                    <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">
+                <div class="product-img-wrap">
+                    <span class="product-tag">${item.tag}</span>
+                    <span>${item.emoji}</span>
                 </div>
                 <div class="product-info">
                     <div>
-                        <div class="product-title">${p.name}</div>
-                        <div class="product-desc">${p.desc}</div>
+                        <div class="product-title">${item.title}</div>
+                        <div class="product-desc">${item.desc}</div>
                     </div>
                     <div class="product-bottom">
-                        <div class="price">${p.price.toLocaleString()} ₽</div>
-                        <button class="btn btn-sm" onclick="addToCart(${p.id})">В корзину</button>
+                        <span class="price">${formatMoney(item.price)}</span>
+                        <button class="btn btn-sm" onclick="addToCart('${item.id}')">В корзину</button>
                     </div>
                 </div>
             </div>
-        `).join("");
+        `).join('');
     }
 
     function addToCart(productId) {
         const existing = state.cart.find(c => c.productId === productId);
         if (existing) {
-            existing.qty++;
+            existing.qty += 1;
         } else {
             state.cart.push({ productId, qty: 1 });
         }
         saveState();
-        showToast("Товар добавлен в корзину!");
+        showToast('Товар добавлен в корзину!');
     }
 
-    // === КОРЗИНА И ОФОРМЛЕНИЕ ===
+    // --- 2. КОРЗИНА ---
     function applyPromo() {
-        const code = document.getElementById("promo-input").value.trim().toUpperCase();
-        const statusEl = document.getElementById("promo-status");
-        if (PROMOCODES[code]) {
-            state.appliedPromo = code;
-            statusEl.textContent = `Промокод ${code} активирован: ${PROMOCODES[code].label}`;
-            statusEl.style.color = "var(--accent-light)";
-            showToast(`Промокод ${code} применён!`);
-        } else {
-            state.appliedPromo = null;
-            statusEl.textContent = "Неверный промокод";
-            statusEl.style.color = "var(--danger)";
+        const code = document.getElementById('promo-input').value.trim().toUpperCase();
+        const statusEl = document.getElementById('promo-status');
+        if (!code) {
+            state.activePromo = null;
+            statusEl.textContent = '';
+            renderCart();
+            return;
         }
+        if (PROMOCODES[code]) {
+            state.activePromo = code;
+            statusEl.textContent = `Промокод ${code} применён (${PROMOCODES[code].label})`;
+            showToast(`Промокод ${code} активирован!`);
+        } else {
+            state.activePromo = null;
+            statusEl.textContent = 'Неверный промокод';
+            showToast('Такого промокода не существует');
+        }
+        saveState();
+        renderCart();
+    }
+
+    function changeCartQty(index, delta) {
+        state.cart[index].qty += delta;
+        if (state.cart[index].qty <= 0) {
+            state.cart.splice(index, 1);
+        }
+        saveState();
         renderCart();
     }
 
     function calculateCartTotals() {
         let subtotal = 0;
-        state.cart.forEach(item => {
-            const p = INITIAL_PRODUCTS.find(pr => pr.id === item.productId);
-            if (p) subtotal += p.price * item.qty;
+        state.cart.forEach(c => {
+            const p = CATALOG_ITEMS.find(x => x.id === c.productId);
+            if (p) subtotal += p.price * c.qty;
         });
 
         let discount = 0;
-        if (state.appliedPromo && PROMOCODES[state.appliedPromo]) {
-            const promo = PROMOCODES[state.appliedPromo];
-            if (promo.type === "percent") {
-                discount += Math.round(subtotal * (promo.value / 100));
+        if (state.activePromo && PROMOCODES[state.activePromo]) {
+            const promo = PROMOCODES[state.activePromo];
+            if (promo.type === 'percent') {
+                discount += subtotal * (promo.value / 100);
             } else {
                 discount += promo.value;
             }
         }
 
-        const payMethod = document.getElementById("payment-method").value;
-        if (payMethod === "pepebank" && state.bank.hasCard) {
-            // Скидка 7% при оплате картой PepeБанк
-            discount += Math.round((subtotal - discount) * 0.07);
+        const payMethod = document.getElementById('payment-method').value;
+        if (payMethod === 'pepebank') {
+            discount += (subtotal - discount) * 0.07;
         }
 
+        discount = Math.min(subtotal, Math.round(discount));
         const total = Math.max(0, subtotal - discount);
         return { subtotal, discount, total };
     }
 
     function renderCart() {
-        const list = document.getElementById("cart-items-list");
-        const paySelect = document.getElementById("payment-method");
+        const list = document.getElementById('cart-items-list');
+        const user = getUser();
 
-        // Обновляем доступные методы оплаты
-        paySelect.options[0].text = `Основной кошелёк сайта (${Math.floor(state.mainBalance).toLocaleString()} ₽)`;
-        if (state.bank.hasCard) {
-            paySelect.options[1].disabled = false;
-            paySelect.options[1].text = `Карта PepeБанк (-7% скидка) — Баланс: ${Math.floor(state.bank.balance).toLocaleString()} ₽`;
-            document.getElementById("no-bank-promo-box").style.display = "none";
-        } else {
-            paySelect.options[1].disabled = true;
-            if (paySelect.value === "pepebank") paySelect.value = "main";
-            paySelect.options[1].text = `Карта PepeБанк (-7% скидка) — Не оформлена`;
-            document.getElementById("no-bank-promo-box").style.display = "block";
+        // Обновляем селект оплаты
+        const paySelect = document.getElementById('payment-method');
+        const currentVal = paySelect.value;
+        const mainBal = user ? formatMoney(user.mainBalance) : '0 ₽';
+        const bankBal = (user && user.bankCard) ? formatMoney(user.bankCard.balance) : 'нет карты';
+        const extInfo = (user && user.extCard) ? `•••• ${user.extCard.number.slice(-4)}` : 'не привязана';
+
+        paySelect.innerHTML = `
+            <option value="main">Основной кошелёк (${mainBal})</option>
+            <option value="pepebank" ${!(user && user.bankCard) ? 'disabled' : ''}>Карта PepeБанк — скидка 7% (${bankBal})</option>
+            <option value="external" ${!(user && user.extCard) ? 'disabled' : ''}>Выдуманная карта (${extInfo})</option>
+        `;
+        if ([...paySelect.options].some(o => o.value === currentVal && !o.disabled)) {
+            paySelect.value = currentVal;
         }
 
-        if (state.extCard) {
-            paySelect.options[2].disabled = false;
-            paySelect.options[2].text = `Выдуманная карта •••• ${state.extCard.number.slice(-4)} (без PepeБанка)`;
-        } else {
-            paySelect.options[2].disabled = true;
-            if (paySelect.value === "external") paySelect.value = "main";
-            paySelect.options[2].text = `Выдуманная карта — Не привязана`;
-        }
+        document.getElementById('no-bank-promo-box').style.display = (user && user.bankCard) ? 'none' : 'block';
 
         if (state.cart.length === 0) {
-            list.innerHTML = `<p style="color: var(--text-muted);">Корзина пуста. Выберите товары в каталоге!</p>`;
+            list.innerHTML = `<div class="empty-state">Корзина пуста. Выберите крутой мерч в каталоге!</div>`;
         } else {
-            list.innerHTML = state.cart.map(item => {
-                const p = INITIAL_PRODUCTS.find(pr => pr.id === item.productId);
+            list.innerHTML = state.cart.map((c, idx) => {
+                const p = CATALOG_ITEMS.find(x => x.id === c.productId);
                 return `
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-color);">
+                    <div class="cart-row">
                         <div>
-                            <div style="font-weight: 700;">${p.name}</div>
-                            <div style="font-size: 13px; color: var(--text-muted);">${p.price.toLocaleString()} ₽ × ${item.qty} шт.</div>
+                            <div style="font-weight: 700;">${p.emoji} ${p.title}</div>
+                            <div style="font-size: 12px; color: var(--text-muted);">${formatMoney(p.price)} × ${c.qty}</div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px;">
-                            <button class="btn btn-secondary btn-sm" onclick="changeQty(${p.id}, -1)">-</button>
-                            <span>${item.qty}</span>
-                            <button class="btn btn-secondary btn-sm" onclick="changeQty(${p.id}, 1)">+</button>
+                            <button class="btn btn-secondary btn-sm" onclick="changeCartQty(${idx}, -1)">-</button>
+                            <span style="min-width: 20px; text-align: center;">${c.qty}</span>
+                            <button class="btn btn-secondary btn-sm" onclick="changeCartQty(${idx}, 1)">+</button>
                         </div>
                     </div>
                 `;
-            }).join("");
+            }).join('');
         }
 
         const { subtotal, discount, total } = calculateCartTotals();
-        document.getElementById("cart-subtotal").textContent = `${subtotal.toLocaleString()} ₽`;
-        document.getElementById("cart-discount").textContent = `-${discount.toLocaleString()} ₽`;
-        document.getElementById("cart-total").textContent = `${total.toLocaleString()} ₽`;
-    }
-
-    function changeQty(productId, delta) {
-        const idx = state.cart.findIndex(c => c.productId === productId);
-        if (idx === -1) return;
-        state.cart[idx].qty += delta;
-        if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-        saveState();
-        renderCart();
+        document.getElementById('cart-subtotal').textContent = formatMoney(subtotal);
+        document.getElementById('cart-discount').textContent = '-' + formatMoney(discount);
+        document.getElementById('cart-total').textContent = formatMoney(total);
     }
 
     function placeOrder() {
-        if (state.cart.length === 0) {
-            showToast("Корзина пуста!");
+        const user = getUser();
+        if (!user) {
+            showToast('Сначала войдите или создайте аккаунт!');
+            openAuthModal();
             return;
         }
-        const payMethod = document.getElementById("payment-method").value;
-        const address = document.getElementById("delivery-address").value;
-        const { total } = calculateCartTotals();
+        if (state.cart.length === 0) {
+            showToast('Корзина пуста!');
+            return;
+        }
 
-        // Списание средств сразу при заказе
-        if (payMethod === "main") {
-            if (state.mainBalance < total) {
-                showToast("Недостаточно средств на основном кошельке!");
+        const { total } = calculateCartTotals();
+        const payMethod = document.getElementById('payment-method').value;
+        const address = document.getElementById('delivery-address').value;
+
+        if (payMethod === 'main') {
+            if (user.mainBalance < total) {
+                showToast('Недостаточно средств в основном кошельке!');
                 return;
             }
-            state.mainBalance -= total;
-        } else if (payMethod === "pepebank") {
-            if (!state.bank.hasCard) {
-                showToast("Сначала оформите карту PepeБанк!");
+            user.mainBalance -= total;
+        } else if (payMethod === 'pepebank') {
+            if (!user.bankCard || user.bankCard.balance < total) {
+                showToast('Недостаточно средств на карте PepeБанк!');
                 return;
             }
-            if (state.bank.balance < total) {
-                showToast("Недостаточно средств на карте PepeБанк!");
+            user.bankCard.balance -= total;
+        } else if (payMethod === 'external') {
+            if (!user.extCard) {
+                showToast('Сначала привяжите выдуманную карту в разделе PepeБанк!');
                 return;
             }
-            state.bank.balance -= total;
-        } else if (payMethod === "external") {
-            if (!state.extCard) {
-                showToast("Сначала привяжите выдуманную карту!");
-                return;
-            }
-            showToast(`Списано ${total.toLocaleString()} ₽ с карты •••• ${state.extCard.number.slice(-4)}`);
         }
 
         // Формируем список товаров заказа
-        const orderItems = [];
+        const itemsList = [];
         state.cart.forEach(c => {
-            const p = INITIAL_PRODUCTS.find(pr => pr.id === c.productId);
+            const p = CATALOG_ITEMS.find(x => x.id === c.productId);
             for (let i = 0; i < c.qty; i++) {
-                orderItems.push({ ...p });
+                itemsList.push({ title: p.title, desc: p.desc, price: p.price, emoji: p.emoji });
             }
         });
 
         // Время доставки от 2 до 5 минут (120 000 - 300 000 мс)
-        const randomMinutes = Math.floor(Math.random() * 4) + 2; // 2, 3, 4 или 5 минут
-        const durationMs = randomMinutes * 60 * 1000;
+        const durationMs = (Math.floor(Math.random() * 4) + 2) * 60 * 1000;
+        const now = Date.now();
 
-        const newOrder = {
-            id: "ORD-" + Math.floor(100000 + Math.random() * 900000),
-            items: orderItems,
-            total,
+        user.orders.unshift({
+            id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+            items: itemsList,
+            totalPaid: total,
             address,
-            createdAt: Date.now(),
-            durationMs,
-            collected: false
-        };
+            createdAt: now,
+            deliverAt: now + durationMs
+        });
 
-        state.orders.unshift(newOrder);
         state.cart = [];
+        state.activePromo = null;
+        document.getElementById('promo-input').value = '';
+        document.getElementById('promo-status').textContent = '';
+
         saveState();
-        showToast(`Заказ ${newOrder.id} оплачен! Доставка займёт ~${randomMinutes} мин.`);
-        switchTab("orders");
+        showToast('Заказ оплачен и передан в доставку!');
+        switchTab('orders');
     }
 
-    // === ЗАКАЗЫ И ЛОГИСТИКА В РЕАЛЬНОМ ВРЕМЕНИ ===
-    function getOrderStatus(order) {
-        const elapsed = Date.now() - order.createdAt;
-        const ratio = Math.min(1, elapsed / order.durationMs);
-        const remainingSec = Math.max(0, Math.ceil((order.durationMs - elapsed) / 1000));
-
-        let status = "Собирается на складе PepeMarket";
-        if (ratio >= 1) {
-            status = "Готов к выдаче! На пункте выдачи";
-        } else if (ratio >= 0.75) {
-            status = "Прибывает в пункт выдачи";
-        } else if (ratio >= 0.35) {
-            status = "В пути (курьер везёт ваш заказ)";
-        } else if (ratio >= 0.15) {
-            status = "Упакован и передан в доставку";
-        }
-
-        return { ratio, status, remainingSec, ready: ratio >= 1 };
-    }
-
+    // --- 3. ЗАКАЗЫ ---
     function renderOrders() {
-        const list = document.getElementById("orders-list");
-        const activeOrders = state.orders.filter(o => !o.collected);
+        const list = document.getElementById('orders-list');
+        const user = getUser();
 
-        if (activeOrders.length === 0) {
-            list.innerHTML = `<div class="panel"><p style="color: var(--text-muted);">Активных заказов нет. Оформите заказ в каталоге!</p></div>`;
+        if (!user || user.orders.length === 0) {
+            list.innerHTML = `<div class="empty-state">У вас пока нет активных заказов.</div>`;
             return;
         }
 
-        list.innerHTML = activeOrders.map(order => {
-            const st = getOrderStatus(order);
-            const mins = Math.floor(st.remainingSec / 60);
-            const secs = st.remainingSec % 60;
-            const timeStr = st.ready ? "Прибыл!" : `Осталось: ${mins} мин ${secs < 10 ? '0' : ''}${secs} сек`;
+        const now = Date.now();
+        list.innerHTML = user.orders.map((ord, idx) => {
+            const totalTime = ord.deliverAt - ord.createdAt;
+            const elapsed = now - ord.createdAt;
+            const pct = Math.min(100, Math.max(0, (elapsed / totalTime) * 100));
+            const remainingSec = Math.max(0, Math.ceil((ord.deliverAt - now) / 1000));
+            const isReady = remainingSec === 0;
+
+            const min = Math.floor(remainingSec / 60);
+            const sec = String(remainingSec % 60).padStart(2, '0');
 
             return `
                 <div class="order-card">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                        <div>
-                            <strong>Заказ ${order.id}</strong> • <span style="color: var(--accent-light);">${order.total.toLocaleString()} ₽</span>
-                            <div style="font-size: 12px; color: var(--text-muted);">Адрес: ${order.address}</div>
-                        </div>
-                        <div style="text-align: right;">
-                            <div style="font-weight: 700; color: ${st.ready ? 'var(--accent-light)' : 'var(--warning)'};">${st.status}</div>
-                            <div style="font-size: 12px; color: var(--text-muted);">${timeStr}</div>
-                        </div>
+                        <strong>Заказ #${ord.id}</strong>
+                        <span style="color: ${isReady ? 'var(--accent-light)' : 'var(--warning)'}; font-weight: 700;">
+                            ${isReady ? '✅ Доставлен в пункт выдачи!' : `🚚 В пути (осталось ${min}:${sec})`}
+                        </span>
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Адрес: ${ord.address}</div>
+                    <div style="font-size: 13px; margin-top: 8px;">
+                        Товары: ${ord.items.map(i => `${i.emoji} ${i.title}`).join(', ')}
                     </div>
                     <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" style="width: ${Math.round(st.ratio * 100)}%;"></div>
+                        <div class="progress-bar-fill" style="width: ${pct}%"></div>
                     </div>
-                    <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 10px;">
-                        Товары: ${order.items.map(i => i.name).join(", ")}
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                        <span style="font-size: 13px; color: var(--text-muted);">Оплачено: ${formatMoney(ord.totalPaid)}</span>
+                        ${isReady ? `<button class="btn btn-sm" onclick="claimOrder(${idx})">Забрать заказ</button>` : ''}
                     </div>
-                    ${st.ready ? `<button class="btn btn-sm" onclick="collectOrder('${order.id}')">📦 Забрать заказ в «Мои товары»</button>` : ''}
                 </div>
             `;
-        }).join("");
+        }).join('');
     }
 
-    function collectOrder(orderId) {
-        const order = state.orders.find(o => o.id === orderId);
-        if (!order || order.collected) return;
-
-        order.collected = true;
-        order.items.forEach(item => {
-            state.inventory.push({
-                uid: "INV-" + Date.now() + "-" + Math.floor(Math.random() * 10000),
-                productId: item.id,
-                name: item.name,
-                price: item.price,
-                img: item.img,
-                fallbackBg: item.fallbackBg
-            });
-        });
-
+    function claimOrder(orderIndex) {
+        const user = getUser();
+        if (!user) return;
+        const ord = user.orders[orderIndex];
+        user.inventory.push(...ord.items);
+        user.orders.splice(orderIndex, 1);
         saveState();
         renderOrders();
-        showToast("Заказ получен! Товары перемещены во вкладку «Мои товары».");
+        showToast('Товары получены и добавлены в «Мои товары»!');
     }
 
-    // === МОИ ТОВАРЫ И PEPE РЕСЕЙЛ ===
+    // --- 4. МОИ ТОВАРЫ ---
     function renderInventory() {
-        const grid = document.getElementById("inventory-grid");
-        if (state.inventory.length === 0) {
-            grid.innerHTML = `<div class="panel" style="grid-column: 1/-1;"><p style="color: var(--text-muted);">У вас пока нет полученных товаров. Заберите доставленный заказ во вкладке «Заказы».</p></div>`;
+        const grid = document.getElementById('inventory-grid');
+        const user = getUser();
+
+        if (!user || user.inventory.length === 0) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">У вас пока нет полученных товаров.</div>`;
             return;
         }
 
-        grid.innerHTML = state.inventory.map(item => `
+        grid.innerHTML = user.inventory.map((item, idx) => `
             <div class="product-card">
-                <div class="product-img-wrap" style="background: ${item.fallbackBg}">
-                    <span class="product-tag">В собственности</span>
-                    <img src="${item.img}" alt="${item.name}" onerror="this.style.display='none'">
+                <div class="product-img-wrap">
+                    <span class="product-tag">В коллекции</span>
+                    <span>${item.emoji}</span>
                 </div>
                 <div class="product-info">
-                    <div class="product-title">${item.name}</div>
-                    <div class="product-desc">Рыночная цена: ${item.price.toLocaleString()} ₽</div>
-                    <button class="btn btn-secondary btn-sm" style="width: 100%;" onclick="openResaleModal('${item.uid}')">Продать на PepeРесейл</button>
+                    <div>
+                        <div class="product-title">${item.title}</div>
+                        <div class="product-desc">${item.desc}</div>
+                    </div>
+                    <div class="product-bottom">
+                        <span style="font-size: 12px; color: var(--text-muted);">Цена: ${formatMoney(item.price)}</span>
+                        <button class="btn btn-secondary btn-sm" onclick="openResaleModal(${idx})">На PepeРесейл</button>
+                    </div>
                 </div>
             </div>
-        `).join("");
+        `).join('');
     }
 
-    function openResaleModal(uid) {
-        const item = state.inventory.find(i => i.uid === uid);
-        if (!item) return;
-        currentResaleUid = uid;
-        document.getElementById("resale-item-name").textContent = item.name;
-        document.getElementById("resale-price-input").value = Math.round(item.price * 0.9);
-        document.getElementById("resale-modal").classList.add("open");
+    function openResaleModal(invIndex) {
+        const user = getUser();
+        selectedInventoryIndexForResale = invIndex;
+        const item = user.inventory[invIndex];
+        document.getElementById('resale-item-name').textContent = `${item.emoji} ${item.title}`;
+        document.getElementById('resale-price-input').value = Math.round(item.price * 1.1);
+        document.getElementById('resale-modal').classList.add('open');
     }
 
     function confirmListResale() {
-        const price = parseInt(document.getElementById("resale-price-input").value);
-        if (!price || price <= 0) {
-            showToast("Укажите корректную цену!");
+        const user = getUser();
+        const price = parseInt(document.getElementById('resale-price-input').value, 10);
+        if (!price || price < 50) {
+            showToast('Укажите цену от 50 ₽');
             return;
         }
-        const idx = state.inventory.findIndex(i => i.uid === currentResaleUid);
-        if (idx === -1) return;
 
-        const item = state.inventory.splice(idx, 1)[0];
+        const item = user.inventory.splice(selectedInventoryIndexForResale, 1)[0];
         state.resaleMarket.unshift({
-            uid: item.uid,
-            seller: state.user ? state.user.username : "Анонимный Пепе",
-            isMine: true,
-            productId: item.productId,
-            name: item.name,
-            price,
-            img: item.img,
-            fallbackBg: item.fallbackBg
+            uid: 'lot_' + Date.now(),
+            seller: user.username,
+            title: item.title,
+            desc: item.desc,
+            price: price,
+            emoji: item.emoji
         });
 
-        closeModal("resale-modal");
         saveState();
+        closeModal('resale-modal');
         renderInventory();
-        showToast("Товар выставлен на PepeРесейл!");
+        showToast('Товар выставлен на PepeРесейл!');
     }
 
+    // --- 5. PEPE РЕСЕЙЛ ---
     function renderResale() {
-        const grid = document.getElementById("resale-grid");
+        const grid = document.getElementById('resale-grid');
+        const user = getUser();
+
         if (state.resaleMarket.length === 0) {
-            grid.innerHTML = `<div class="panel" style="grid-column: 1/-1;"><p style="color: var(--text-muted);">На PepeРесейле пока нет активных объявлений.</p></div>`;
+            grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">На вторичном рынке пока нет лотов.</div>`;
             return;
         }
 
-        grid.innerHTML = state.resaleMarket.map(lot => `
-            <div class="product-card">
-                <div class="product-img-wrap" style="background: ${lot.fallbackBg}">
-                    <span class="product-tag">Продавец: ${lot.seller}</span>
-                    <img src="${lot.img}" alt="${lot.name}" onerror="this.style.display='none'">
-                </div>
-                <div class="product-info">
-                    <div class="product-title">${lot.name}</div>
-                    <div class="product-bottom" style="margin-top: 12px;">
-                        <div class="price">${lot.price.toLocaleString()} ₽</div>
-                        ${lot.isMine
-                            ? `<button class="btn btn-danger btn-sm" onclick="cancelResale('${lot.uid}')">Снять с продажи</button>`
-                            : `<button class="btn btn-sm" onclick="buyResale('${lot.uid}')">Купить сразу</button>`
-                        }
+        grid.innerHTML = state.resaleMarket.map((lot, idx) => {
+            const isMine = user && lot.seller === user.username;
+            return `
+                <div class="product-card">
+                    <div class="product-img-wrap">
+                        <span class="product-tag">Продавец: ${lot.seller}</span>
+                        <span>${lot.emoji}</span>
+                    </div>
+                    <div class="product-info">
+                        <div>
+                            <div class="product-title">${lot.title}</div>
+                            <div class="product-desc">${lot.desc}</div>
+                        </div>
+                        <div class="product-bottom">
+                            <span class="price">${formatMoney(lot.price)}</span>
+                            ${isMine
+                                ? `<button class="btn btn-danger btn-sm" onclick="cancelResaleLot(${idx})">Снять</button>`
+                                : `<button class="btn btn-sm" onclick="buyResaleLot(${idx})">Купить</button>`
+                            }
+                        </div>
                     </div>
                 </div>
-            </div>
-        `).join("");
+            `;
+        }).join('');
     }
 
-    function cancelResale(uid) {
-        const idx = state.resaleMarket.findIndex(r => r.uid === uid);
-        if (idx === -1) return;
+    function cancelResaleLot(idx) {
+        const user = getUser();
         const lot = state.resaleMarket.splice(idx, 1)[0];
-        state.inventory.push({
-            uid: lot.uid,
-            productId: lot.productId,
-            name: lot.name,
-            price: lot.price,
-            img: lot.img,
-            fallbackBg: lot.fallbackBg
-        });
+        user.inventory.push({ title: lot.title, desc: lot.desc, price: lot.price, emoji: lot.emoji });
         saveState();
         renderResale();
-        showToast("Товар возвращён в «Мои товары».");
+        showToast('Лот снят с продажи и возвращён в «Мои товары».');
     }
 
-    function buyResale(uid) {
-        const idx = state.resaleMarket.findIndex(r => r.uid === uid);
-        if (idx === -1) return;
+    function buyResaleLot(idx) {
+        const user = getUser();
+        if (!user) {
+            showToast('Войдите в аккаунт для покупки!');
+            openAuthModal();
+            return;
+        }
         const lot = state.resaleMarket[idx];
-
-        if (state.mainBalance < lot.price) {
-            showToast("Недостаточно средств на основном кошельке для покупки с ресейла!");
+        if (user.mainBalance < lot.price) {
+            showToast('Недостаточно средств в основном кошельке!');
             return;
         }
+        user.mainBalance -= lot.price;
 
-        state.mainBalance -= lot.price;
+        // Если продавец — реальный пользователь из localStorage, начислим ему деньги
+        if (state.users[lot.seller]) {
+            state.users[lot.seller].mainBalance += lot.price;
+        }
+
+        user.inventory.push({ title: lot.title, desc: lot.desc, price: lot.price, emoji: lot.emoji });
         state.resaleMarket.splice(idx, 1);
-        state.inventory.push({
-            uid: "INV-" + Date.now(),
-            productId: lot.productId,
-            name: lot.name,
-            price: lot.price,
-            img: lot.img,
-            fallbackBg: lot.fallbackBg
-        });
-
         saveState();
         renderResale();
-        showToast(`Вы купили «${lot.name}» с PepeРесейла!`);
+        showToast(`Вы купили «${lot.title}»! Товар в разделе «Мои товары».`);
     }
 
-    // === АККАУНТ ===
-    function openAuthModal() {
-        document.getElementById("auth-modal").classList.add("open");
-    }
-
-    function loginOrRegister() {
-        const username = document.getElementById("auth-username").value.trim();
-        const password = document.getElementById("auth-password").value.trim();
-        if (!username || !password) {
-            showToast("Введите логин и пароль!");
-            return;
-        }
-        state.user = { username, password };
-        closeModal("auth-modal");
-        saveState();
-        renderBank();
-        showToast(`Добро пожаловать в PepeMarket, ${username}!`);
-    }
-
-    function logout() {
-        state.user = null;
-        if (state.bank.hasCard) state.bank.unlocked = false;
-        saveState();
-        renderBank();
-        showToast("Вы вышли из аккаунта.");
-    }
-
-    // === PEPE БАНК ===
+    // --- 6. PEPE БАНК ---
     function renderBank() {
-        const needAuth = document.getElementById("bank-need-auth");
-        const offerView = document.getElementById("bank-offer-view");
-        const lockedView = document.getElementById("bank-locked-view");
-        const dashView = document.getElementById("bank-dashboard-view");
+        const user = getUser();
+        const needAuth = document.getElementById('bank-need-auth');
+        const offerView = document.getElementById('bank-offer-view');
+        const lockedView = document.getElementById('bank-locked-view');
+        const dashView = document.getElementById('bank-dashboard-view');
 
-        needAuth.style.display = "none";
-        offerView.style.display = "none";
-        lockedView.style.display = "none";
-        dashView.style.display = "none";
+        needAuth.style.display = 'none';
+        offerView.style.display = 'none';
+        lockedView.style.display = 'none';
+        dashView.style.display = 'none';
 
-        if (!state.user) {
-            needAuth.style.display = "block";
+        if (!user) {
+            needAuth.style.display = 'block';
             return;
         }
 
-        if (!state.bank.hasCard) {
-            offerView.style.display = "block";
+        if (!user.bankCard) {
+            offerView.style.display = 'block';
             return;
         }
 
-        if (!state.bank.unlocked) {
-            lockedView.style.display = "block";
+        if (!bankUnlocked) {
+            lockedView.style.display = 'block';
             return;
         }
 
-        dashView.style.display = "block";
-        document.getElementById("bank-card-bal").textContent = `${Math.floor(state.bank.balance).toLocaleString()} ₽`;
-        document.getElementById("bank-card-num").textContent = state.bank.cardNumber;
-        document.getElementById("bank-card-holder").textContent = state.user.username.toUpperCase();
-        document.getElementById("bank-card-cvc").textContent = state.bank.cvc;
+        dashView.style.display = 'block';
+        const card = user.bankCard;
+        document.getElementById('bank-card-bal').textContent = formatMoney(card.balance);
+        document.getElementById('bank-card-num').textContent = card.number;
+        document.getElementById('bank-card-holder').textContent = user.username.toUpperCase();
+        document.getElementById('bank-card-cvc').textContent = card.cvc;
 
-        // Применяем дизайн карты
-        const cardEl = document.getElementById("active-bank-card-bg");
-        if (state.bank.design.type === "css") {
-            cardEl.style.backgroundImage = state.bank.design.value;
+        const cardVisual = document.getElementById('active-bank-card-bg');
+        if (card.design.startsWith('data:')) {
+            cardVisual.style.backgroundImage = `url(${card.design})`;
         } else {
-            cardEl.style.backgroundImage = `url('${state.bank.design.value}')`;
+            cardVisual.style.backgroundImage = card.design;
         }
 
-        // Рендерим пресеты дизайнов
-        const presetsEl = document.getElementById("card-design-presets");
-        presetsEl.innerHTML = CARD_DESIGNS.map((d, idx) => {
-            const bgStyle = d.css ? `background: ${d.css}` : `background-image: url('${d.url}')`;
-            const isSelected = (d.css && state.bank.design.value === d.css) || (d.url && state.bank.design.value === d.url);
-            return `<div class="design-swatch ${isSelected ? 'active' : ''}" style="${bgStyle}" title="${d.name}" onclick="selectCardDesign(${idx})"></div>`;
-        }).join("");
+        // Пресеты дизайна
+        document.getElementById('card-design-presets').innerHTML = CARD_DESIGNS.map(bg => `
+            <div class="design-swatch ${card.design === bg ? 'active' : ''}"
+                 style="background: ${bg};"
+                 onclick="setCardDesign('${bg}')"></div>
+        `).join('');
 
-        renderExtCardInfo();
+        // Инфо о выдуманной карте
+        const extInfoEl = document.getElementById('saved-ext-card-info');
+        if (user.extCard) {
+            extInfoEl.innerHTML = `<div style="font-family: monospace; font-size: 14px; color: var(--accent-light);">
+                ${user.extCard.number} • ${user.extCard.exp} • ${user.extCard.holder}
+            </div>`;
+        } else {
+            extInfoEl.innerHTML = `<div style="font-size: 13px; color: var(--text-muted);">Карта не привязана</div>`;
+        }
+
         renderDeposits();
     }
 
     function issueBankCard() {
-        if (!state.user) {
-            showToast("Сначала войдите в аккаунт!");
-            return;
-        }
-        const pass = document.getElementById("new-bank-pass").value.trim();
+        const user = getUser();
+        const pass = document.getElementById('new-bank-pass').value.trim();
         if (pass.length < 4) {
-            showToast("Пароль должен содержать минимум 4 символа!");
+            showToast('Пароль должен содержать минимум 4 символа!');
             return;
         }
 
-        const randPart = () => Math.floor(1000 + Math.random() * 9000);
-        state.bank = {
-            hasCard: true,
+        const rand4 = () => Math.floor(1000 + Math.random() * 9000);
+        user.bankCard = {
+            number: `4276 ${rand4()} ${rand4()} ${rand4()}`,
+            cvc: String(Math.floor(100 + Math.random() * 900)),
             password: pass,
-            unlocked: true,
-            balance: 1000, // Приветственный бонус 1000 ₽ на карту PepeБанка
-            cardNumber: `4276 ${randPart()} ${randPart()} ${randPart()}`,
-            cvc: String(Math.floor(100 + Math.random() * 899)),
-            design: { type: "css", value: CARD_DESIGNS[0].css },
-            deposits: []
+            balance: 1000, // Приветственный бонус на карту
+            design: CARD_DESIGNS[0]
         };
-
+        bankUnlocked = true;
         saveState();
         renderBank();
-        showToast("Карта PepeБанк оформлена! Вам начислен приветственный бонус 1 000 ₽.");
+        showToast('Карта PepeБанк выпущена! Бонус 1 000 ₽ зачислен на счёт.');
     }
 
     function unlockBank() {
-        const pass = document.getElementById("unlock-bank-pass").value;
-        if (pass === state.bank.password) {
-            state.bank.unlocked = true;
-            document.getElementById("unlock-bank-pass").value = "";
+        const user = getUser();
+        const pass = document.getElementById('unlock-bank-pass').value;
+        if (user && user.bankCard && user.bankCard.password === pass) {
+            bankUnlocked = true;
+            document.getElementById('unlock-bank-pass').value = '';
             renderBank();
-            showToast("PepeБанк разблокирован!");
+            showToast('PepeБанк разблокирован!');
         } else {
-            showToast("Неверный пароль от карты PepeБанк!");
+            showToast('Неверный пароль от PepeБанка!');
         }
     }
 
     function lockBank() {
-        state.bank.unlocked = false;
+        bankUnlocked = false;
         renderBank();
     }
 
     function changeBankPassword() {
-        const newPass = prompt("Введите новый пароль для PepeБанка (минимум 4 символа):");
+        const user = getUser();
+        const newPass = prompt('Введите новый пароль от PepeБанка (минимум 4 символа):');
         if (newPass && newPass.trim().length >= 4) {
-            state.bank.password = newPass.trim();
+            user.bankCard.password = newPass.trim();
             saveState();
-            showToast("Пароль от PepeБанка успешно изменён!");
+            showToast('Пароль успешно изменён!');
         } else if (newPass !== null) {
-            showToast("Пароль слишком короткий!");
+            showToast('Пароль слишком короткий!');
         }
     }
 
-    function selectCardDesign(index) {
-        const d = CARD_DESIGNS[index];
-        if (d.css) {
-            state.bank.design = { type: "css", value: d.css };
-        } else {
-            state.bank.design = { type: "url", value: d.url };
-        }
+    function setCardDesign(bg) {
+        const user = getUser();
+        user.bankCard.design = bg;
         saveState();
         renderBank();
     }
@@ -1666,222 +1595,218 @@
         if (!file) return;
         const reader = new FileReader();
         reader.onload = function(e) {
-            state.bank.design = { type: "url", value: e.target.result };
+            const user = getUser();
+            user.bankCard.design = e.target.result;
             saveState();
             renderBank();
-            showToast("Собственный дизайн карты установлен!");
+            showToast('Свой фон карты установлен!');
         };
         reader.readAsDataURL(file);
     }
 
-    // === ВКЛАДЫ В PEPE БАНКЕ (10 МИНУТ РОСТА) ===
+    // --- ВКЛАДЫ (10 МИНУТ, +25%) ---
     function createDeposit() {
-        const amount = parseFloat(document.getElementById("deposit-amount").value);
+        const user = getUser();
+        const amount = parseInt(document.getElementById('deposit-amount').value, 10);
         if (!amount || amount < 100) {
-            showToast("Минимальная сумма вклада — 100 ₽");
+            showToast('Минимальная сумма вклада — 100 ₽');
             return;
         }
-        if (state.bank.balance < amount) {
-            showToast("Недостаточно средств на карте PepeБанк!");
+        if (user.bankCard.balance < amount) {
+            showToast('Недостаточно средств на карте PepeБанк!');
             return;
         }
 
-        state.bank.balance -= amount;
-        state.bank.deposits.push({
-            id: "DEP-" + Date.now(),
+        user.bankCard.balance -= amount;
+        const now = Date.now();
+        user.deposits.push({
+            id: 'DEP-' + now,
             principal: amount,
-            startTime: Date.now(),
-            durationMs: 10 * 60 * 1000, // 10 минут реального времени
-            rate: 0.25 // +25% за 10 минут
+            startAt: now,
+            endAt: now + 10 * 60 * 1000 // 10 минут
         });
 
-        document.getElementById("deposit-amount").value = "";
+        document.getElementById('deposit-amount').value = '';
         saveState();
         renderBank();
-        showToast(`Вклад на ${amount.toLocaleString()} ₽ открыт на 10 минут!`);
+        showToast(`Вклад на ${formatMoney(amount)} открыт!`);
     }
 
     function renderDeposits() {
-        const container = document.getElementById("active-deposits-list");
-        if (!state.bank.deposits || state.bank.deposits.length === 0) {
-            container.innerHTML = `<p style="font-size: 13px; color: var(--text-muted);">Активных вкладов нет.</p>`;
+        const user = getUser();
+        const list = document.getElementById('active-deposits-list');
+        if (!user || !bankUnlocked) return;
+
+        if (user.deposits.length === 0) {
+            list.innerHTML = `<div style="font-size: 13px; color: var(--text-muted);">Нет активных вкладов.</div>`;
             return;
         }
 
-        container.innerHTML = state.bank.deposits.map(dep => {
-            const elapsed = Date.now() - dep.startTime;
-            const ratio = Math.min(1, elapsed / dep.durationMs);
-            const currentProfit = dep.principal * dep.rate * ratio;
-            const currentTotal = dep.principal + currentProfit;
-            const remSec = Math.max(0, Math.ceil((dep.durationMs - elapsed) / 1000));
-            const mins = Math.floor(remSec / 60);
-            const secs = remSec % 60;
+        const now = Date.now();
+        list.innerHTML = user.deposits.map((dep, idx) => {
+            const totalDuration = dep.endAt - dep.startAt;
+            const elapsed = Math.min(totalDuration, Math.max(0, now - dep.startAt));
+            const progress = elapsed / totalDuration;
+            const currentAmount = dep.principal * (1 + 0.25 * progress);
+            const remainingSec = Math.max(0, Math.ceil((dep.endAt - now) / 1000));
+            const min = Math.floor(remainingSec / 60);
+            const sec = String(remainingSec % 60).padStart(2, '0');
 
             return `
-                <div style="background: var(--bg-elevated); border: 1px solid var(--border-color); padding: 12px; border-radius: 10px; margin-bottom: 10px;">
+                <div class="order-card" style="padding: 12px; margin-bottom: 10px;">
                     <div style="display: flex; justify-content: space-between; font-size: 13px;">
-                        <span>Вложено: <strong>${dep.principal.toLocaleString()} ₽</strong></span>
-                        <span style="color: var(--accent-light);">Доход: +${currentProfit.toFixed(2)} ₽</span>
+                        <span>Вложено: <strong>${formatMoney(dep.principal)}</strong></span>
+                        <span style="color: var(--accent-light);">Сейчас: <strong>${currentAmount.toFixed(2)} ₽</strong></span>
                     </div>
                     <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" style="width: ${Math.round(ratio * 100)}%;"></div>
+                        <div class="progress-bar-fill" style="width: ${(progress * 100).toFixed(1)}%"></div>
                     </div>
                     <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
-                        <span style="color: var(--text-muted);">${ratio >= 1 ? 'Срок завершён (+25%)' : `Осталось: ${mins}:${secs < 10 ? '0' : ''}${secs}`}</span>
-                        <button class="btn btn-sm" onclick="withdrawDeposit('${dep.id}')">Забрать ${currentTotal.toFixed(2)} ₽</button>
+                        <span style="color: var(--text-muted);">${remainingSec === 0 ? 'Срок завершён!' : `Осталось: ${min}:${sec}`}</span>
+                        <button class="btn btn-sm" onclick="claimDeposit(${idx})">Забрать средства</button>
                     </div>
                 </div>
             `;
-        }).join("");
+        }).join('');
     }
 
-    function withdrawDeposit(depId) {
-        const idx = state.bank.deposits.findIndex(d => d.id === depId);
-        if (idx === -1) return;
-        const dep = state.bank.deposits[idx];
-        const elapsed = Date.now() - dep.startTime;
-        const ratio = Math.min(1, elapsed / dep.durationMs);
-        const payout = dep.principal + (dep.principal * dep.rate * ratio);
+    function claimDeposit(idx) {
+        const user = getUser();
+        const dep = user.deposits[idx];
+        const totalDuration = dep.endAt - dep.startAt;
+        const elapsed = Math.min(totalDuration, Math.max(0, Date.now() - dep.startAt));
+        const payout = Math.round(dep.principal * (1 + 0.25 * (elapsed / totalDuration)));
 
-        state.bank.balance += payout;
-        state.bank.deposits.splice(idx, 1);
+        user.bankCard.balance += payout;
+        user.deposits.splice(idx, 1);
         saveState();
         renderBank();
-        showToast(`Вклад закрыт! На карту PepeБанк зачислено ${payout.toFixed(2)} ₽`);
+        showToast(`На карту PepeБанк зачислено ${formatMoney(payout)}!`);
     }
 
-    // === ВЫДУМАННАЯ КАРТА И ПОПОЛНЕНИЕ ===
+    // --- ВЫДУМАННАЯ КАРТА И ПОПОЛНЕНИЕ ---
     function openExtCardModal() {
-        if (state.extCard) {
-            document.getElementById("ext-num").value = state.extCard.number;
-            document.getElementById("ext-exp").value = state.extCard.exp;
-            document.getElementById("ext-cvc").value = state.extCard.cvc;
-            document.getElementById("ext-holder").value = state.extCard.holder;
-        } else {
-            generateRandomExtCard();
+        const user = getUser();
+        if (user && user.extCard) {
+            document.getElementById('ext-num').value = user.extCard.number;
+            document.getElementById('ext-exp').value = user.extCard.exp;
+            document.getElementById('ext-cvc').value = user.extCard.cvc;
+            document.getElementById('ext-holder').value = user.extCard.holder;
         }
-        document.getElementById("ext-card-modal").classList.add("open");
+        document.getElementById('ext-card-modal').classList.add('open');
     }
 
     function generateRandomExtCard() {
-        const r = () => Math.floor(1000 + Math.random() * 9000);
-        document.getElementById("ext-num").value = `5536 ${r()} ${r()} ${r()}`;
-        const m = String(Math.floor(1 + Math.random() * 12)).padStart(2, '0');
-        const y = Math.floor(27 + Math.random() * 5);
-        document.getElementById("ext-exp").value = `${m}/${y}`;
-        document.getElementById("ext-cvc").value = String(Math.floor(100 + Math.random() * 899));
-        document.getElementById("ext-holder").value = state.user ? state.user.username.toUpperCase() : "PEPE FROG";
+        const r4 = () => Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('ext-num').value = `5536 ${r4()} ${r4()} ${r4()}`;
+        document.getElementById('ext-exp').value = '08/29';
+        document.getElementById('ext-cvc').value = String(Math.floor(100 + Math.random() * 900));
+        document.getElementById('ext-holder').value = 'PEPE FROG';
     }
 
     function saveExtCard() {
-        const number = document.getElementById("ext-num").value.trim();
-        const exp = document.getElementById("ext-exp").value.trim();
-        const cvc = document.getElementById("ext-cvc").value.trim();
-        const holder = document.getElementById("ext-holder").value.trim() || "PEPE HOLDER";
+        const user = getUser();
+        const num = document.getElementById('ext-num').value.trim();
+        const exp = document.getElementById('ext-exp').value.trim();
+        const cvc = document.getElementById('ext-cvc').value.trim();
+        const holder = document.getElementById('ext-holder').value.trim() || 'PEPE HOLDER';
 
-        if (number.length < 12 || !exp || cvc.length < 3) {
-            showToast("Заполните данные карты (или нажмите «Рандом»)!");
+        if (num.length < 16 || !exp || cvc.length < 3) {
+            showToast('Заполните все реквизиты карты!');
             return;
         }
 
-        state.extCard = { number, exp, cvc, holder };
-        closeModal("ext-card-modal");
+        user.extCard = { number: num, exp, cvc, holder };
         saveState();
+        closeModal('ext-card-modal');
         renderBank();
-        showToast("Выдуманная карта сохранена для будущих пополнений и покупок!");
-    }
-
-    function renderExtCardInfo() {
-        const el = document.getElementById("saved-ext-card-info");
-        if (!state.extCard) {
-            el.innerHTML = `<div style="font-size: 13px; color: var(--warning);">Карта ещё не привязана</div>`;
-        } else {
-            el.innerHTML = `
-                <div style="background: var(--bg-dark); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 13px;">
-                    <div><strong>${state.extCard.number}</strong></div>
-                    <div style="color: var(--text-muted); font-size: 12px;">Срок: ${state.extCard.exp} • CVC: ${state.extCard.cvc} • ${state.extCard.holder}</div>
-                </div>
-            `;
-        }
+        showToast('Выдуманная карта привязана!');
     }
 
     function openTopUpModal(target) {
-        currentTopUpTarget = target;
-        document.getElementById("topup-title").textContent = target === 'bank'
-            ? "Пополнение карты PepeБанк"
-            : "Пополнение основного кошелька";
-
-        const sourceSelect = document.getElementById("topup-source");
-        sourceSelect.options[1].style.display = target === 'bank' ? 'block' : 'none';
-        sourceSelect.value = 'ext';
-
-        const preview = document.getElementById("topup-ext-preview");
-        if (state.extCard) {
-            preview.innerHTML = `Будет использована сохранённая выдуманная карта: <strong>${state.extCard.number}</strong>`;
-        } else {
-            preview.innerHTML = `У вас ещё не сохранена выдуманная карта. <a href="#" style="color: var(--accent-light);" onclick="closeModal('topup-modal'); openExtCardModal();">Ввести данные карты</a>`;
+        const user = getUser();
+        if (!user) {
+            showToast('Сначала войдите в аккаунт!');
+            openAuthModal();
+            return;
         }
+        currentTopUpTarget = target;
+        document.getElementById('topup-title').textContent =
+            target === 'bank' ? 'Пополнение карты PepeБанк' : 'Пополнение основного кошелька';
 
-        document.getElementById("topup-modal").classList.add("open");
+        const sourceSelect = document.getElementById('topup-source');
+        let options = `<option value="promo_faucet">🐸 Мем-кран Pepe (бесплатное пополнение)</option>`;
+        if (user.extCard) {
+            options += `<option value="ext_card">💳 Выдуманная карта (•••• ${user.extCard.number.slice(-4)})</option>`;
+        }
+        if (target === 'main' && user.bankCard) {
+            options += `<option value="from_bank">🏦 Перевод с PepeБанка (${formatMoney(user.bankCard.balance)})</option>`;
+        }
+        if (target === 'bank') {
+            options += `<option value="from_main">👛 С основного кошелька (${formatMoney(user.mainBalance)})</option>`;
+        }
+        sourceSelect.innerHTML = options;
+        document.getElementById('topup-modal').classList.add('open');
     }
 
     function confirmTopUp() {
-        const amount = parseFloat(document.getElementById("topup-amount").value);
-        const source = document.getElementById("topup-source").value;
+        const user = getUser();
+        const amount = parseInt(document.getElementById('topup-amount').value, 10);
+        const source = document.getElementById('topup-source').value;
 
         if (!amount || amount <= 0) {
-            showToast("Введите корректную сумму!");
+            showToast('Введите корректную сумму!');
             return;
         }
 
-        if (source === "ext") {
-            if (!state.extCard) {
-                closeModal("topup-modal");
-                openExtCardModal();
-                showToast("Сначала введите или сгенерируйте выдуманную карту!");
+        if (source === 'from_main') {
+            if (user.mainBalance < amount) {
+                showToast('Недостаточно средств в основном кошельке!');
                 return;
             }
-            if (currentTopUpTarget === "bank") {
-                state.bank.balance += amount;
-            } else {
-                state.mainBalance += amount;
-            }
-            showToast(`Успешно пополнено на ${amount.toLocaleString()} ₽ с карты •••• ${state.extCard.number.slice(-4)}`);
-        } else if (source === "main") {
-            if (state.mainBalance < amount) {
-                showToast("Недостаточно средств на основном кошельке!");
+            user.mainBalance -= amount;
+        } else if (source === 'from_bank') {
+            if (user.bankCard.balance < amount) {
+                showToast('Недостаточно средств на карте PepeБанк!');
                 return;
             }
-            state.mainBalance -= amount;
-            state.bank.balance += amount;
-            showToast(`Переведено ${amount.toLocaleString()} ₽ на карту PepeБанк`);
+            user.bankCard.balance -= amount;
         }
 
-        closeModal("topup-modal");
+        if (currentTopUpTarget === 'bank') {
+            user.bankCard.balance += amount;
+        } else {
+            user.mainBalance += amount;
+        }
+
         saveState();
-        if (currentTopUpTarget === "bank") renderBank();
+        closeModal('topup-modal');
+        renderAll();
+        showToast(`Баланс пополнен на ${formatMoney(amount)}!`);
     }
 
-    function closeModal(id) {
-        document.getElementById(id).classList.remove("open");
+    // --- ОБЩИЙ РЕНДЕР И ТАЙМЕРЫ РЕАЛЬНОГО ВРЕМЕНИ ---
+    function renderAll() {
+        updateBadges();
+        renderCatalog();
+        renderCart();
+        renderOrders();
+        renderInventory();
+        renderResale();
+        renderBank();
     }
 
-    // === ТАЙМЕР РЕАЛЬНОГО ВРЕМЕНИ (ОБНОВЛЕНИЕ ЗАКАЗОВ И ВКЛАДОВ КАЖДУЮ СЕКУНДУ) ===
     setInterval(() => {
-        if (document.getElementById("tab-orders").classList.contains("active")) {
+        if (document.getElementById('tab-orders').classList.contains('active')) {
             renderOrders();
         }
-        if (document.getElementById("tab-bank").classList.contains("active") && state.bank.hasCard && state.bank.unlocked) {
+        if (document.getElementById('tab-bank').classList.contains('active') && bankUnlocked) {
             renderDeposits();
         }
-        // Обновляем бейдж заказов
-        document.getElementById("orders-count").textContent = state.orders.filter(o => !o.collected).length;
     }, 1000);
 
-    // Инициализация при запуске
     loadState();
-    renderCatalog();
-    updateHeader();
+    renderAll();
 </script>
 </body>
 </html>
