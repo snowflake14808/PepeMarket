@@ -935,7 +935,7 @@
             price: 2190,
             tag: "Уют",
             desc: "Мягкие утеплённые тапочки ярко-красного цвета с чёрным гербовым орлом Албании.",
-            img: "IMG_0976.jpeg", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 3 ТОВАРА
+            img: "IMG_0976.jpeg.", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 3 ТОВАРА
             fallbackBg: "linear-gradient(135deg, #b81d1d, #2b2b2b)"
         },
         {
@@ -1000,6 +1000,97 @@
             desc: "Тяжёлое чёрное худи оверсайз с фиолетовой готической графикой и вышивкой на рукаве.",
             img: "IMG_0969.jpeg", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 10 ТОВАРА
             fallbackBg: "linear-gradient(135deg, #171717, #5c2d73)"
+        },
+        // ================= НОВЫЕ СЛОТЫ ДЛЯ ТОВАРОВ (11 - 20) =================
+        {
+            id: 11,
+            name: "Новый товар #11",
+            price: 2990,
+            tag: "Новинка",
+            desc: "Описание нового товара #11 — замените текст на свой.",
+            img: "", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 11 ТОВАРА
+            fallbackBg: "linear-gradient(135deg, #214e34, #14261c)"
+        },
+        {
+            id: 12,
+            name: "Новый товар #12",
+            price: 3990,
+            tag: "Дроп",
+            desc: "Описание нового товара #12 — замените текст на свой.",
+            img: "", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 12 ТОВАРА
+            fallbackBg: "linear-gradient(135deg, #2b3a67, #161d33)"
+        },
+        {
+            id: 13,
+            name: "Новый товар #13",
+            price: 4990,
+            tag: "Эксклюзив",
+            desc: "Описание нового товара #13 — замените текст на свой.",
+            img: "", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 13 ТОВАРА
+            fallbackBg: "linear-gradient(135deg, #592e6b, #281430)"
+        },
+        {
+            id: 14,
+            name: "Новый товар #14",
+            price: 5990,
+            tag: "Хит",
+            desc: "Описание нового товара #14 — замените текст на свой.",
+            img: "", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 14 ТОВАРА
+            fallbackBg: "linear-gradient(135deg, #6b3e26, #2e190f)"
+        },
+        {
+            id: 15,
+            name: "Новый товар #15",
+            price: 6990,
+            tag: "Лимитка",
+            desc: "Описание нового товара #15 — замените текст на свой.",
+            img: "", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 15 ТОВАРА
+            fallbackBg: "linear-gradient(135deg, #1d5c63, #0d2b2e)"
+        },
+        {
+            id: 16,
+            name: "Новый товар #16",
+            price: 7990,
+            tag: "СвиноМаркет",
+            desc: "Описание нового товара #16 — замените текст на свой.",
+            img: "", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 16 ТОВАРА
+            fallbackBg: "linear-gradient(135deg, #7a283b, #331018)"
+        },
+        {
+            id: 17,
+            name: "Новый товар #17",
+            price: 8990,
+            tag: "Редкость",
+            desc: "Описание нового товара #17 — замените текст на свой.",
+            img: "", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 17 ТОВАРА
+            fallbackBg: "linear-gradient(135deg, #3c4f3d, #1c261d)"
+        },
+        {
+            id: 18,
+            name: "Новый товар #18",
+            price: 9990,
+            tag: "Коллекция",
+            desc: "Описание нового товара #18 — замените текст на свой.",
+            img: "", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 18 ТОВАРА
+            fallbackBg: "linear-gradient(135deg, #4f4627, #242011)"
+        },
+        {
+            id: 19,
+            name: "Новый товар #19",
+            price: 11990,
+            tag: "Топ",
+            desc: "Описание нового товара #19 — замените текст на свой.",
+            img: "", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 19 ТОВАРА
+            fallbackBg: "linear-gradient(135deg, #2d3e4f, #141c24)"
+        },
+        {
+            id: 20,
+            name: "Новый товар #20",
+            price: 14990,
+            tag: "VIP",
+            desc: "Описание нового товара #20 — замените текст на свой.",
+            img: "", // <--- ВСТАВЬТЕ ПУТЬ К ФОТО 20 ТОВАРА
+            fallbackBg: "linear-gradient(135deg, #38b062, #143d22)"
         }
     ];
 
@@ -1135,7 +1226,7 @@
             <div class="product-card">
                 <div class="product-img-wrap" style="background: ${p.fallbackBg}">
                     <span class="product-tag">${p.tag}</span>
-                    <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">
+                    ${p.img ? `<img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">` : ''}
                 </div>
                 <div class="product-info">
                     <div>
@@ -1422,7 +1513,7 @@
                 <div class="product-card">
                     <div class="product-img-wrap" style="background: ${latestProd.fallbackBg}">
                         <span class="product-tag">В собственности</span>
-                        <img src="${latestProd.img}" alt="${item.name}" onerror="this.style.display='none'">
+                        ${latestProd.img ? `<img src="${latestProd.img}" alt="${item.name}" onerror="this.style.display='none'">` : ''}
                     </div>
                     <div class="product-info">
                         <div class="product-title">${item.name}</div>
@@ -1483,7 +1574,7 @@
                 <div class="product-card">
                     <div class="product-img-wrap" style="background: ${latestProd.fallbackBg}">
                         <span class="product-tag">Продавец: ${lot.seller}</span>
-                        <img src="${latestProd.img}" alt="${lot.name}" onerror="this.style.display='none'">
+                        ${latestProd.img ? `<img src="${latestProd.img}" alt="${lot.name}" onerror="this.style.display='none'">` : ''}
                     </div>
                     <div class="product-info">
                         <div class="product-title">${lot.name}</div>
